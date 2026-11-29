@@ -6,21 +6,61 @@ tags: ["AWS"]
 draft: true
 ---
 
-<h3>{{< image-inline w="38" src="img-az.drawio.svg" >}} AZ (Availability Zone)</h3>
+<style>
+.img-icon {
+  width: 38px;
+  height: 38px;
+  vertical-align: middle;
+}
+</style>
 
-- リージョン内には AZ: Availability Zone が複数ある(東京リージョンには 4 つの AZ がある）。
+IAM／ユーザー
+----
+
+### ルートユーザーと IAM ユーザー
+
+- ルートユーザー
+  - AWS アカウント作成時に作られるユーザー。AWS のすべての権限を持つ。
+  - 「メールアドレス」と「パスワード」でログインする。
+  - アカウント設定や課金などの管理をするもので、普段の AWS 利用は **IAM ユーザー** を作成してそちらを使う。
+    管理系の作業であっても、管理用の IAM ユーザーを作成してそちらを使うのが望ましい。
+  - ルートユーザーでは「アクセスキー」を作成しない。
+- IAM ユーザー
+  - IAM ユーザーは、「アカウント ID」＋「IAM ユーザー名」＋「パスワード」でログインする。
+  - IAM ユーザーには、**IAM ポリシー** を付与して権限を設定する（例：管理者用のポリシー）。
+  - AWS マネージドな `AdministratorAccess` というポリシーの定義 (JSON) は次のようになっている。
+    ```json
+    {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Action": "*",  // すべてのサービスのすべてのアクション
+          "Resource": "*"  // 各サービスのすべてのリソース
+        }
+      ]
+    }
+    ```
+
+
+コンピューティング
+----
+
+### <img class="img-icon" src="img-az.drawio.svg"> AZ (Availability Zone)
+
+- リージョン内には AZ: Availability Zone が複数ある（東京リージョンには 4 つの AZ がある）。
 - AZ は __100km 圏内__ で繋がるように配置されている。
 - AZ 間の通信は __1～2ms__ 程度（参考値）。
 - AZ はユーザーが特に意識することなく裏で勝手に決まる（ただし、VPC を作るときは意識する必要がある）。
 
-<h3>{{< image-inline w="38" src="Arch_Amazon-ElastiCache_16.svg" >}} Amazon ElastiCache</h3>
+### <img class="img-icon" src="Arch_Amazon-ElastiCache_16.svg"> Amazon ElastiCache
 
 - インメモリーキャッシュ。Redis や Memcached をサービス化したもの。
 - 小さなマスターデータや、セッション管理用のデータなどに適している。
 - Redis は 1 台のプライマリーと、複数のリードレプリカでクラスターを構成する。
 - ElastiCache のパッチ適用中はダウンタイムが発生する可能性がある。
 
-<h3>{{< image-inline w="38" src="Arch_Amazon-EC2_16.svg" >}} Amazon EC2 (Elastic Compute Cloud)</h3>
+### <img class="img-icon" src="Arch_Amazon-EC2_16.svg"> Amazon EC2 (Elastic Compute Cloud)
 
 - 仮想サーバーを提供するコンピューティングサービス。
 - EC2 を起動するときは __AMI (Amazon Machine Image)__ を選ぶ。
@@ -53,7 +93,7 @@ draft: true
   - スケジュールされたリ
 - {{< image-inline w="26" src="Res_Amazon-EC2_Elastic-IP-Address_48.svg" >}} __EC2 Elastic IP (EIP) アドレス__ ... AWS の固定のグローバル IP アドレス。
 
-<h3>{{< image-inline w="38" src="Arch_Amazon-Elastic-Container-Service_16.svg" >}} Amazon ECS (Elastic Container Service)</h3>
+### <img class="img-icon" src="Arch_Amazon-Elastic-Container-Service_16.svg"> Amazon ECS (Elastic Container Service)
 
 - Docker コンテナの実行環境。
 - ECS 用語:
@@ -65,13 +105,13 @@ draft: true
 - EC2 (Cluster) の管理（Auto Scaling 設定など）は、利用者が意識する必要あり。
 - Task 定義を作成するときに EC2 の代わりに Fargate を選択すれば、EC2 (Cluster) の管理は必要なくなる。
 
-<h3>{{< image-inline w="38" src="Arch_Amazon-Elastic-Container-Registry_16.svg" >}} Amazon ECR (Elastic Container Registry)</h3>
+### <img class="img-icon" src="Arch_Amazon-Elastic-Container-Registry_16.svg"> Amazon ECR (Elastic Container Registry)
 
 - コンテナイメージを管理するためのレジストリ。
 - レジストリへの push/pull 権限は IAM で管理できる。
 
 
-<h3>{{< image-inline w="38" src="Arch_Amazon-Virtual-Private-Cloud_16.svg" >}} Amazon VPC (Virtual Private Cloud)</h3>
+### <img class="img-icon" src="Arch_Amazon-Virtual-Private-Cloud_16.svg"> Amazon VPC (Virtual Private Cloud)
 
 {{< image w="400" src="img-vpc.drawio.svg" >}}
 
@@ -89,7 +129,7 @@ draft: true
 - Private サブネット内の EC2 からインターネットにアクセスするには、Public サブネットに配置した __NAT ゲートウェイ__ 経由になる。
 - NAT ゲートウェイは、外向けの IP アドレスを固定したいときにも使用する。
 
-<h3>{{< image-inline w="38" src="Arch_AWS-Lambda_16.svg" >}} AWS Lambda</h3>
+### <img class="img-icon" src="Arch_AWS-Lambda_16.svg"> AWS Lambda
 
 - サーバーレスのプログラム実行環境。
 - CloudWatch Events で Lambda を定期実行できる。
@@ -100,7 +140,7 @@ draft: true
   4. VPC 内／外どちらに配置するか
 - Lambda の課金体系 ... リクエスト数＆処理時間
 
-<h3>{{< image-inline w="38" src="Arch_Elastic-Load-Balancing_16.svg" >}} Amazon ELB (Elastic Load Balancing)</h3>
+### <img class="img-icon" src="Arch_Elastic-Load-Balancing_16.svg"> Amazon ELB (Elastic Load Balancing)
 
 - ELB の 3 タイプのロードバランサー:
   1. __CLB: Classic Load Balancer__
@@ -146,7 +186,7 @@ draft: true
 - ELB の「__アイドルタイムアウト__」
   - Web サーバーがこの時間応答しないと（デフォルトは 60 秒）、ELB は Web サーバーを切り離して HTTP 504 レスポンスを返す。
 
-<h3>{{< image-inline w="38" src="Arch_AWS-Auto-Scaling_16.svg" >}} AWS Auto Scaling</h3>
+### <img class="img-icon" src="Arch_AWS-Auto-Scaling_16.svg"> AWS Auto Scaling
 
 - サーバー負荷に応じて自動でスケールアウトするサービス。
 - CloudWatch で EC2 のインスタンスを監視することで Auto Scaling にアラーム通知する。
@@ -156,7 +196,7 @@ draft: true
   &nbsp;↓ インスタンス起動<br>
   {{< image-inline w="26" src="Auto-Scaling-group_32.svg" >}} <b>Auto Scaling グループ</b>（EC2 群）
 
-<h3>{{< image-inline w="38" src="Arch_Amazon-RDS_16.svg" >}} Amazon RDS</h3>
+### <img class="img-icon" src="Arch_Amazon-RDS_16.svg"> Amazon RDS
 
 - {{< image-inline w="26" src="Res_Amazon-RDS_Multi-AZ_48.svg" >}} __Multi-AZ 機能__:
   - DB サブネットグループを作成 ... 2 つの AZ (Availability Zone) のサブネットをグループ化したもの。
@@ -282,7 +322,7 @@ draft: true
      - 単一の AZ であること以外「S3 標準 ─ 低頻度アクセス」と同様。
      - 可用性: 99.5 %
   4. __S3 Intelligent-Tiering__
-     - 「S1 標準」と「S3 標準 ─ 低頻度アクセス」のハイブリッド。
+     - 「S3 標準」と「S3 標準 ─ 低頻度アクセス」のハイブリッド。
      - __30 日以上__ 参照されないと「S3 標準 ─ 低頻度アクセス」に移動される。
      - 可用性: 99.9 %
   5. __S3 Glacier__ （アーカイブ用） {{< image-inline w="26" src="Arch_Amazon-Simple-Storage-Service-Glacier_16.svg" >}}
@@ -329,7 +369,7 @@ draft: true
 - S3 Glacier の 4 つの構成要素:
   1. __ボールト__ ... 各アーカイブの保存領域（S3 バケットに相当）。ボールト名はリージョンおよびアカウント内で一意であればよい。
   2. __アーカイブ__ ... データ自身（S3 オブジェクトに相当）。アーカイブ ID として 138 バイトの文字列が付与される。
-  3. __インベントリ__ ... 各ボールとのアーカイブ情報（1 日 1 回程度の更新）。最新情報は `ListVaults` API かコンソールで確認。
+  3. __インベントリ__ ... 各ボールトのアーカイブ情報（1 日 1 回程度の更新）。最新情報は `ListVaults` API かコンソールで確認。
   4. __ジョブ__ ... 検索やデータダウンロードの処理を実行する。
 - S3 Glacier のデータ取り出しオプション: __高速__／__標準__／__バルク__（後ろほど安くて遅い）
 - S3 Glacier Select
@@ -426,7 +466,7 @@ draft: true
 
 <h3>{{< image-inline w="38" src="Arch_AWS-Shield_16.svg" >}} AWS Shield</h3>
 
-- Web アプリを DDos 攻撃から保護する。
+- Web アプリを DDoS 攻撃から保護する。
 - スタンダードとアドバンスドがある。
   - AWS Shield Standard
     - __デフォルトで有効、無料__。
@@ -448,7 +488,7 @@ draft: true
     - Web ACL ◇─ ルール1、ルール2、...
   - ルール ＝ ステートメント（1つ以上） ＋ アクション (Deny/Allow/Count)
   - 届いたリクエストについてルールが評価され、すべてにマッチしなかった場合は __デフォルトアクション__ で処理される。デフォルトアクションが Deny であれば、__HTTP 403 Forbidden__ が返される。
-  - __キャパシティ (WCU: WAF Capcacity Unit)__ ... Web ACL にどれだけルールを含められるか。デフォルトの WCU は __1500__（ソフトリミット）。
+  - __キャパシティ (WCU: WAF Capacity Unit)__ ... Web ACL にどれだけルールを含められるか。デフォルトの WCU は __1500__（ソフトリミット）。
 - __マネージドルールグループ__ ... AWS やセキュリティベンダーが事前に定義したルールのグループ。有料のものもあり、AWS マーケットプレイスでサブスクリプション購入する。
 - 料金（2024年6月時点）
   - Web ACL 1 つ ... __月5ドル__
