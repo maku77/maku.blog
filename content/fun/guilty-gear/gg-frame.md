@@ -4,6 +4,7 @@ url: "p/varsxem/"
 date: "2026-04-17"
 lastmod: "2026-08-14"
 tags: ["Guilty Gear"]
+weight: 3
 ---
 
 Guilty Gear Strive のフレーム関連のメモです。
