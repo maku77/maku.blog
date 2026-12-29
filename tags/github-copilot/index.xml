@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>GitHub Copilot on まくろぐ</title><link>https://maku.blog/tags/github-copilot/</link><description>Recent content in GitHub Copilot on まくろぐ</description><generator>Hugo</generator><language>ja-jp</language><lastBuildDate>Tue, 29 Dec 2026 00:00:00 +0900</lastBuildDate><atom:link href="https://maku.blog/tags/github-copilot/index.xml" rel="self" type="application/rss+xml"/><item><title>skills コマンドで個人用のエージェントスキルを管理する</title><link>https://maku.blog/p/b95zaju/</link><pubDate>Tue, 29 Dec 2026 00:00:00 +0900</pubDate><guid>https://maku.blog/p/b95zaju/</guid><description>&lt;h2 id="何をするか">何をするか？&lt;/h2>
+&lt;p>Claude Code や GitHub Copilot、Codex など複数の AI ツールを使っていると、共通で使いたいスキルをどう管理するかが課題になってきます。
+ここでは、個人用のスキル（ユーザー単位のスキル）をどう管理するかを考えます。
+リポジトリ単位で管理するスキルは、何とでもなりそうなので（リポジトリ内でルールを作っておけばよいだけなので）、ここでは触れません。&lt;/p>
+&lt;p>残念なことに、各ツールが参照する個人用スキルディレクトリは次のように統一されていません。&lt;/p>
+&lt;table>
+ &lt;thead>
+ &lt;tr>
+ &lt;th>ツール&lt;/th>
+ &lt;th>スキルを配置するディレクトリ&lt;/th>
+ &lt;/tr>
+ &lt;/thead>
+ &lt;tbody>
+ &lt;tr>
+ &lt;td>Claude Code&lt;/td>
+ &lt;td>&lt;code>~/.claude/skills/&lt;/code>&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>GitHub Copilot&lt;/td>
+ &lt;td>&lt;code>~/.agents/skills/&lt;/code> or &lt;code>~/.copilot/skills/&lt;/code>&lt;/td>
+ &lt;/tr>
+ &lt;tr>
+ &lt;td>OpenAI Codex&lt;/td>
+ &lt;td>&lt;code>~/.agents/skills/&lt;/code>&lt;/td>
+ &lt;/tr>
+ &lt;/tbody>
+&lt;/table>
+&lt;p>スキル定義 (&lt;code>SKILL.md&lt;/code>) を何階層のディレクトリまで検索してくれるかもツールごとに異なっています。
+環境変数でさまざまな検索パスをカスタマイズできますが、煩雑になりがちです。
+ディレクトリに関してはいずれ &lt;code>~/.agents&lt;/code> に統一されそうな気はしますが、統一されたところで複数の PC 間でどう設定を共有するかという問題は残ります。&lt;/p>
+&lt;p>今回実現したいことは次の通りです。&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>スキル定義を一元管理したい&lt;/strong>（AI ツールごとに &lt;code>SKILL.md&lt;/code> を手動コピーしたくない）&lt;/li>
+&lt;li>&lt;strong>スキル定義は GitHub で管理したい&lt;/strong>（バージョン管理して複数の PC 間で共有したい）&lt;/li>
+&lt;li>&lt;strong>個人環境に依存したスキルはローカルで管理したい&lt;/strong>（Dropbox などの非公開な場所に置きたい）&lt;/li>
+&lt;/ul>
+&lt;h2 id="解決方法skills-コマンド">解決方法「skills コマンド」&lt;/h2>
+&lt;p>考え方は、正本となるスキル定義を一箇所で管理し、各ツール用にシンボリックリンクを張って参照させるというものです。
+シンボリックリンクを手作業で作成するのは面倒なので、&lt;a href="https://github.com/vercel-labs/skills">Vercel 製の &lt;code>skills&lt;/code>&lt;/a> コマンドを使います。
+毎回 &lt;code>npx skills&lt;/code> と入力してもよいのですが、面倒なので &lt;code>skills&lt;/code> コマンドとしてインストールしておきます（&lt;code>skill&lt;/code> ではなく &lt;code>skills&lt;/code> なので注意）。&lt;/p>
+
+&lt;figure class="xCodeBlock">
+&lt;figcaption class="xCodeBlock_title">skills コマンドのインストール&lt;/figcaption>
+&lt;div class="xCodeBlock_code">&lt;div class="highlight">&lt;pre tabindex="0" class="chroma">&lt;code class="language-console" data-lang="console">&lt;span class="line">&lt;span class="cl">&lt;span class="gp">$&lt;/span> npm install -g skills
+&lt;/span>&lt;/span>&lt;/code>&lt;/pre>&lt;/div>&lt;/div>
+&lt;/figure>
+
+&lt;p>似たようなツールに &lt;a href="https://docs.github.com/en/github-cli">GitHub CLI&lt;/a> の &lt;code>gh skill&lt;/code> もありますが、まだ発展途上で動作が不安定なため見送りました（例えば SSH エイリアスを認識しないなど、ユーザーによっては致命的な問題があります）。&lt;/p></description></item></channel></rss>
